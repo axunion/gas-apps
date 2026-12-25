@@ -1,0 +1,19 @@
+{
+	"compilerOptions": {
+		"target": "es2022",
+		"lib": ["es2022"],
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"moduleDetection": "force",
+		"types": ["google-apps-script"],
+		"rootDir": ".",
+		"outDir": ".build",
+		"noEmitOnError": true,
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noImplicitOverride": true,
+		"noFallthroughCasesInSwitch": true,
+		"skipLibCheck": true
+	},
+	"include": ["lib/**/*.ts", "apps/*/src/**/*.ts", "template/src/**/*.ts"]
+}

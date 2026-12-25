@@ -1,0 +1,27 @@
+{
+	"name": "gas-apps",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"engines": {
+		"node": ">=22"
+	},
+	"imports": {
+		"#lib/*": "./lib/*.ts"
+	},
+	"scripts": {
+		"build": "node scripts/build.mjs",
+		"check": "biome check ./lib ./apps ./template ./scripts && tsc --noEmit",
+		"fix": "biome check --write ./lib ./apps ./template ./scripts",
+		"release": "node scripts/release.mjs",
+		"test": "vitest"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "^2.6.12",
+		"@google/clasp": "^3.4.1",
+		"@types/google-apps-script": "^2.0.19",
+		"@types/node": "^26.6.12",
+		"typescript": "^7.1.2",
+		"vitest": "^5.1.2"
+	}
+}

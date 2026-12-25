@@ -1,0 +1,18 @@
+# Project IDs (see README.md)
+.clasp.json
+.deployment-id
+
+# Build output
+.build
+dist
+
+node_modules
+*.log
+*.local
+
+# Editors and OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
