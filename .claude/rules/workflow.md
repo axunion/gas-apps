@@ -1,0 +1,10 @@
+# Workflow
+
+- Commit only when the checks in `.claude/rules/project-facts.md` pass; never weaken a
+  check or a test to get there.
+- Before any non-trivial commit, run the `reviewer` agent without asking and resolve its
+  blocking findings. Pass it the task, the risk areas, the convention files, and any
+  done-conditions.
+- Propose `/brief` for long or multi-step tasks.
+- Look up the external APIs in the project facts with the `researcher` agent, passing it
+  the task, the libraries, and the manifest that pins them.
