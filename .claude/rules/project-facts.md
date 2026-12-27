@@ -4,8 +4,8 @@
 - Typecheck and lint: `pnpm check` (neither covers `test/`)
 - Build: `pnpm build <app>` for each app a change reaches, including through `lib/`
 - Enforced by: no git hook or CI; only `pnpm release` runs the checks and tests
-- Tests live in `test/<name>.test.ts` and cover `lib/` only; `apps/`, `template/`, and
-  `scripts/` have none.
+- Tests live in `test/<name>.test.ts` for `lib/` and `test/apps/<app>/<file>.test.ts` for
+  apps; `template/` and `scripts/` have none.
 - Risk areas:
   - `apps/*/src/` and `template/src/`: `doGet`/`doPost` take anonymous input and can run
     with the owner's permissions; `appsscript.json` sets scopes and access

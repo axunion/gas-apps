@@ -35,7 +35,7 @@ Success:
 
 Error:
 ```json
-{ "result": "error", "error": "Error message" }
+{ "result": "error", "error": "Request failed." }
 ```
 
 ## Configuration
@@ -77,7 +77,10 @@ Expect JSON with `result` = `done` or `error`.
 
 ## Error Cases (Examples)
 
-| Situation | Error message |
+The response never tells the cause; it is only logged. To see it, set the same parameters in
+`_doGet` and run that function in the Apps Script editor:
+
+| Situation | Logged message |
 |-----------|---------------|
 | Missing `type` or `value` | `Invalid parameter.` |
 | Missing script property | `Invalid script properties.` |
