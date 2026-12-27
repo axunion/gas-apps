@@ -1,6 +1,6 @@
 # Testing Guide
 
-This project uses [Vitest](https://vitest.dev/) with custom mock implementations for Google Apps Script (GAS) services. Since GAS APIs (`DriveApp`, `SpreadsheetApp`, `UrlFetchApp`, `Utilities`) are only available in the GAS runtime, we inject mocks into `globalThis` to simulate them in a Node.js test environment.
+This project uses [Vitest](https://vitest.dev/) with custom mock implementations for Google Apps Script (GAS) services. Since GAS APIs (such as `DriveApp` and `SpreadsheetApp`) are only available in the GAS runtime, we inject mocks into `globalThis` to simulate them in a Node.js test environment.
 
 ## Mock Architecture
 
@@ -18,6 +18,8 @@ All mocks live in `test/mocks/` and share the same pattern:
 | `SpreadsheetApp.ts` | `setupSpreadsheetApp(config)` | `mockSpreadsheetApp` | `createMockSheet`, `createMockRange`, `createMockSpreadsheet` |
 | `UrlFetchApp.ts` | `setupUrlFetchApp()` | `mockUrlFetchApp` | `createMockResponse`, `mockFetchSuccess`, `mockFetchHttpError`, `mockFetchNetworkError`, `mockFetchInvalidJson` |
 | `Utilities.ts` | `setupUtilities()` | — | `base64Decode` only |
+| `PropertiesService.ts` | `setupPropertiesService(scriptProperties)` | — | `getScriptProperties().getProperties()` only |
+| `ContentService.ts` | `setupContentService()` | — | `createTextOutput` only |
 
 All exports are re-exported from `test/mocks/index.ts`.
 
@@ -126,7 +128,7 @@ expect(mockUrlFetchApp.fetch).toHaveBeenCalledWith(
 
 ## Writing a New Test
 
-1. Create `test/<functionName>.test.ts` to match `lib/<functionName>.ts`.
+1. Create `test/<functionName>.test.ts` to match `lib/<functionName>.ts`, or `test/apps/<app>/<file>.test.ts` to match `apps/<app>/src/<file>.ts`.
 2. Import the function under test and the mocks you need:
    ```ts
    import { beforeEach, describe, expect, it, vi } from "vitest";

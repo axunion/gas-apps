@@ -66,10 +66,9 @@ function doGet(
 			}),
 		};
 	} catch (error) {
-		response = {
-			result: "error",
-			error: error instanceof Error ? error.message : String(error),
-		};
+		// Log details only; error messages can expose internals such as file IDs
+		console.error(error);
+		response = { result: "error", error: "Request failed." };
 	}
 
 	return ContentService.createTextOutput(JSON.stringify(response)).setMimeType(

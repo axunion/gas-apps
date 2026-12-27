@@ -1,3 +1,4 @@
+export { setupContentService } from "./ContentService";
 export {
 	createMockDriveApp,
 	createMockFile,
@@ -8,6 +9,7 @@ export {
 	mockDriveApp,
 	setupDriveApp,
 } from "./DriveApp";
+export { setupPropertiesService } from "./PropertiesService";
 export {
 	createMockRange,
 	createMockSheet,

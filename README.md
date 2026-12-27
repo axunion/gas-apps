@@ -10,7 +10,7 @@ apps/<name>/          # One GAS project each
   .deployment-id      # Deployment ID (not tracked)
 lib/                  # Shared functions
 template/             # Starting point for a new app
-test/                 # Tests for lib/
+test/                 # Tests for lib/ and apps/
 docs/                 # Setup guides for external services
 ```
 
