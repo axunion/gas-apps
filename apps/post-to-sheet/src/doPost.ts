@@ -60,8 +60,9 @@ function doPost(
 				inputValues: parameter,
 				acceptedRows: [field],
 			});
-			// Keep Sheets from evaluating the value as a formula
-			return /^\s*[=+\-@]/.test(value) ? `'${value}` : value;
+			// Keep Sheets from evaluating the value as a formula, or from dropping the
+			// leading zeros of digits such as phone numbers
+			return /^\s*(?:[=+\-@]|0\d+\s*$)/.test(value) ? `'${value}` : value;
 		});
 
 		verifyRecaptcha_({ secret, token, expectedAction: RECAPTCHA_ACTION });

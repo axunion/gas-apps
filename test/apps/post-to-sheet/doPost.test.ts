@@ -54,10 +54,14 @@ const setup = () => {
 							[false, "no-sheet", "data-id", "Missing"],
 							[false, "no-limit", "data-id", "Answers"],
 							[false, "zero-limit", "data-id", "Answers"],
+							[false, "header-only", "data-id", "Answers"],
+							[false, 2026, "data-id", "Answers"],
 						],
 					},
 					{ name: "contact", data: fields },
 					{ name: "closed", data: fields },
+					{ name: "header-only", data: [["Name", "Maxlength", "Required"]] },
+					{ name: "2026", data: fields },
 					{ name: "no-file", data: fields },
 					{ name: "no-sheet", data: fields },
 					{
@@ -127,6 +131,12 @@ describe("doPost", () => {
 			},
 		);
 
+		it("accepts a type that Sheets stores as a number", () => {
+			const answers = setup();
+			expect(request({ ...VALID, type: "2026" })).toEqual({ result: "done" });
+			expect(answers.data[1]).toEqual([NOW, "Alice", "123", "Hello"]);
+		});
+
 		it("joins array values", () => {
 			const answers = setup();
 			expect(request({ ...VALID, message: ["a", "b"] })).toEqual({
@@ -148,7 +158,7 @@ describe("doPost", () => {
 			]);
 		});
 
-		it.each(["=1", "+1", "-1", "@a", " =1"])(
+		it.each(["=1", "+1", "-1", "@a", " =1", "09012345678", "0012"])(
 			"prefixes %j with an apostrophe",
 			(message) => {
 				setup();
@@ -173,6 +183,7 @@ describe("doPost", () => {
 			["the type is unknown", { type: "unknown" }, "Config not found"],
 			["the form has expired", { type: "closed" }, "expired"],
 			["the field sheet is missing", { type: "no-fields" }, "Field sheet"],
+			["no fields are configured", { type: "header-only" }, "No fields"],
 			["a required field is missing", { name: "" }, '"name" is required'],
 			["a field is too long", { name: "a".repeat(11) }, "too long"],
 			["a field has no length limit set", { type: "no-limit" }, "too long"],

@@ -99,6 +99,7 @@ only once and expires, so `_doPost` needs a fresh one to get past the verificati
 | No sheet named `list` | `Config sheet not found.` |
 | Unknown `type` | `Config not found: type='...'` |
 | No sheet named after the `type` | `Field sheet not found: type='...'` |
+| No fields in that sheet | `No fields configured: type='...'` |
 | Form closed | `The form has expired.` |
 | Invalid field | `"name" is required.`, `"name" is too long. ...` |
 | Token invalid, expired, or already used | `reCAPTCHA verification failed (...)` |

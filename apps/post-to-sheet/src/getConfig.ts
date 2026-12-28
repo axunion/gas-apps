@@ -33,7 +33,8 @@ function getConfigEntry(configSheetId: string, type: string): ConfigEntry {
 	}
 
 	const data = sheet.getDataRange().getValues();
-	const item = data.slice(1).find((row) => row[1] === type);
+	// Sheets stores a type made of digits as a number
+	const item = data.slice(1).find((row) => String(row[1]).trim() === type);
 
 	if (!item) {
 		throw new Error(`Config not found: type='${type}'`);
@@ -56,7 +57,7 @@ function getFieldConfigs(configSheetId: string, type: string): FieldConfig[] {
 		throw new Error(`Field sheet not found: type='${type}'`);
 	}
 
-	return sheet
+	const fields = sheet
 		.getDataRange()
 		.getValues()
 		.slice(1)
@@ -66,6 +67,13 @@ function getFieldConfigs(configSheetId: string, type: string): FieldConfig[] {
 			required: String(row[2]).trim().toLowerCase() === "true",
 		}))
 		.filter(({ name }) => name !== "");
+
+	// Without fields, a submission would be reported as saved but lose its data
+	if (fields.length === 0) {
+		throw new Error(`No fields configured: type='${type}'`);
+	}
+
+	return fields;
 }
 
 export { _getConfig, getConfigEntry, getFieldConfigs };
