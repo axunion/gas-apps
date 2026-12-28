@@ -19,6 +19,7 @@ docs/                 # Setup guides for external services
 | App | Description |
 |-----|-------------|
 | [`fetch-from-sheet`](apps/fetch-from-sheet/README.md) | Return filtered rows of a sheet as JSON |
+| [`post-to-sheet`](apps/post-to-sheet/README.md) | Append form submissions to a sheet, with reCAPTCHA verification |
 
 ## Commands
 
@@ -152,5 +153,6 @@ longer needed.
 ## History
 
 This repository replaces [gas-functions](https://github.com/axunion/gas-functions),
-[gas-template](https://github.com/axunion/gas-template), and
-[gas-fetch-from-sheet](https://github.com/axunion/gas-fetch-from-sheet). Their history stays there.
+[gas-template](https://github.com/axunion/gas-template),
+[gas-fetch-from-sheet](https://github.com/axunion/gas-fetch-from-sheet), and
+[gas-post-to-sheet](https://github.com/axunion/gas-post-to-sheet). Their history stays there.

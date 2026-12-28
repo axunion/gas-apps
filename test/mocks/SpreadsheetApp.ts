@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 
-export type SheetData = (string | number | boolean | null)[][];
+export type SheetData = (string | number | boolean | Date | null)[][];
 
 export interface MockSheet {
 	name: string;
@@ -60,7 +60,7 @@ export const createMockRange = (
 		getNumColumns: () => data[0]?.length || 0,
 	}) as unknown as GoogleAppsScript.Spreadsheet.Range;
 
-/** Create a mock Sheet object. Writes via getRange(...).setValues() land in `sheet.data`. */
+/** Create a mock Sheet object. Writes via getRange(...).setValues() and appendRow() land in `sheet.data`. */
 export const createMockSheet = (
 	sheet: MockSheet,
 ): GoogleAppsScript.Spreadsheet.Sheet => {
@@ -91,7 +91,9 @@ export const createMockSheet = (
 		),
 		getLastRow: () => data.length,
 		getLastColumn: () => data[0]?.length || 0,
-		appendRow: vi.fn(),
+		appendRow: vi.fn((values: SheetData[number]) => {
+			data.push(values.map(interpretWrittenValue));
+		}),
 	} as unknown as GoogleAppsScript.Spreadsheet.Sheet;
 };
 
