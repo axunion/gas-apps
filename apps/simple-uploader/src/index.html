@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>File Uploader</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+
+            --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", system-ui, sans-serif;
+
+            --bg-base: #eceef5;
+            --bg-a: #c9ddff;
+            --bg-b: #ecd3ff;
+
+            --glass: rgba(255, 255, 255, 0.62);
+            --glass-solid: #f6f6f9;
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --highlight: rgba(255, 255, 255, 0.8);
+            --hairline: rgba(0, 0, 0, 0.1);
+            --shadow: rgba(30, 40, 80, 0.28);
+            --blur: blur(40px) saturate(180%);
+
+            --label: #1d1d1f;
+            --label-2: rgba(60, 60, 67, 0.76);
+            --separator: rgba(60, 60, 67, 0.3);
+            --fill: rgba(120, 120, 128, 0.12);
+            --fill-hover: rgba(120, 120, 128, 0.2);
+
+            --accent: #0071e3;
+            --on-accent: #fff;
+            --accent-tint: rgba(0, 113, 227, 0.12);
+            --focus-ring: rgba(0, 113, 227, 0.55);
+            --red: #d70015;
+            --green: #248a3d;
+            --orange: #c93400;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-base: #17181d;
+                --bg-a: #1d3566;
+                --bg-b: #432763;
+
+                --glass: rgba(44, 44, 50, 0.58);
+                --glass-solid: #2a2a30;
+                --glass-border: rgba(255, 255, 255, 0.14);
+                --highlight: rgba(255, 255, 255, 0.16);
+                --hairline: rgba(255, 255, 255, 0.12);
+                --shadow: rgba(0, 0, 0, 0.6);
+
+                --label: #f5f5f7;
+                --label-2: rgba(235, 235, 245, 0.72);
+                --separator: rgba(235, 235, 245, 0.34);
+                --fill: rgba(120, 120, 128, 0.28);
+                --fill-hover: rgba(120, 120, 128, 0.4);
+
+                --accent: #0a78e8;
+                --accent-tint: rgba(10, 132, 255, 0.2);
+                --focus-ring: rgba(64, 156, 255, 0.65);
+                --red: #ff6961;
+                --green: #30d158;
+                --orange: #ff9f0a;
+            }
+        }
+
+        @media (prefers-contrast: more) {
+            :root {
+                --separator: currentColor;
+                --hairline: currentColor;
+                --label-2: var(--label);
+            }
+        }
+
+        @media (prefers-reduced-transparency: reduce) {
+            :root {
+                --glass: var(--glass-solid);
+                --blur: none;
+            }
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            font: 13px/1.4 var(--font);
+            color: var(--label);
+            background:
+                radial-gradient(60% 55% at 15% 10%, var(--bg-a), transparent),
+                radial-gradient(55% 55% at 90% 90%, var(--bg-b), transparent),
+                var(--bg-base);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .sprite {
+            position: absolute;
+            width: 0;
+            height: 0;
+        }
+
+        .icon {
+            flex: none;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* Window */
+        .window {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            overflow: hidden;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            -webkit-backdrop-filter: var(--blur);
+            backdrop-filter: var(--blur);
+            box-shadow:
+                0 0 0 0.5px var(--hairline),
+                0 24px 60px -12px var(--shadow),
+                inset 0 1px 0 var(--highlight);
+        }
+
+        h1 {
+            margin: 0 0 16px;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        /* Buttons */
+        button {
+            font: inherit;
+            color: inherit;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:not(:disabled) {
+            cursor: pointer;
+        }
+
+        button:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 32px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--fill);
+            font-weight: 500;
+            transition: filter 0.1s, background-color 0.1s;
+        }
+
+        .btn:active:not(:disabled) {
+            filter: brightness(0.9);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--on-accent);
+            font-weight: 600;
+        }
+
+        .btn-block {
+            width: 100%;
+            min-height: 36px;
+        }
+
+        @media (hover: hover) {
+            .btn:hover:not(:disabled) {
+                background: var(--fill-hover);
+            }
+            .btn-primary:hover:not(:disabled) {
+                background: var(--accent);
+                filter: brightness(1.08);
+            }
+            .btn-primary:active:not(:disabled) {
+                filter: brightness(0.9);
+            }
+        }
+
+        @media (pointer: coarse) {
+            .btn {
+                min-height: 44px;
+            }
+        }
+
+        /*
+         * The body has one fixed height. Either the dropzone fills it, or the file card
+         * and the Upload button split it. Switching is a plain show/hide, never an animation.
+         */
+        .body {
+            height: 232px;
+        }
+
+        .dropzone,
+        .file {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+            padding: 16px;
+            border-radius: 14px;
+            text-align: center;
+        }
+
+        .dropzone {
+            width: 100%;
+            height: 100%;
+            gap: 2px;
+            border: 1.5px dashed var(--separator);
+            background: transparent;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        .dropzone-icon {
+            width: 36px;
+            height: 36px;
+            margin-bottom: 8px;
+            color: var(--label-2);
+        }
+
+        .title {
+            max-width: 100%;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .sub {
+            font-size: 11px;
+            color: var(--label-2);
+            font-variant-numeric: tabular-nums;
+        }
+
+        @media (hover: hover) {
+            .dropzone:hover {
+                background: var(--fill);
+            }
+        }
+
+        .dropzone.drag {
+            border-color: var(--accent);
+            background: var(--accent-tint);
+        }
+
+        .dropzone.drag .dropzone-icon {
+            color: var(--accent);
+        }
+
+        .filled {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .file {
+            flex: 1;
+            min-height: 0;
+            gap: 2px;
+            margin-bottom: 16px;
+            background: var(--fill);
+        }
+
+        .file-icon {
+            width: 36px;
+            height: 36px;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .file-name {
+            display: flex;
+            justify-content: center;
+        }
+
+        .file-name-head {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: pre;
+        }
+
+        .file-name-tail {
+            flex: none;
+            white-space: pre;
+        }
+
+        /* The Remove button and the progress bar take turns in one slot, so the card never changes size */
+        .slot {
+            display: grid;
+            place-items: center;
+            width: 100%;
+            height: 28px;
+            margin-top: 12px;
+        }
+
+        .remove-btn,
+        .progress {
+            grid-area: 1 / 1;
+        }
+
+        .remove-btn {
+            min-height: 28px;
+            padding: 0 12px;
+        }
+
+        .window[aria-busy="true"] .remove-btn {
+            visibility: hidden;
+        }
+
+        .progress {
+            width: 60%;
+        }
+
+        .progress:not(.active) {
+            visibility: hidden;
+        }
+
+        .progress-label {
+            margin-bottom: 6px;
+            font-size: 11px;
+            color: var(--label-2);
+        }
+
+        .progress-track {
+            height: 4px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--fill);
+        }
+
+        .progress-bar {
+            width: 40%;
+            height: 100%;
+            border-radius: inherit;
+            background: var(--accent);
+            animation: slide 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        @keyframes slide {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(250%); }
+        }
+
+        .dropzone[hidden],
+        .filled[hidden],
+        .result[hidden] {
+            display: none;
+        }
+
+        /* Result view: replaces the form in the same fixed-height body */
+        .result {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            height: 232px;
+            padding: 16px;
+            border-radius: 14px;
+            background: var(--fill);
+            text-align: center;
+            animation: fade-in 0.25s;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; }
+        }
+
+        .result-icon {
+            display: none;
+            width: 40px;
+            height: 40px;
+            margin-bottom: 8px;
+        }
+
+        .result-success { color: var(--green); }
+        .result-warning { color: var(--orange); }
+        .result-error { color: var(--red); }
+
+        .result[data-type="success"] .result-success,
+        .result[data-type="warning"] .result-warning,
+        .result[data-type="error"] .result-error {
+            display: block;
+        }
+
+        .result h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .result p {
+            margin: 0 0 16px;
+            color: var(--label-2);
+            text-wrap: balance;
+            word-break: auto-phrase;
+        }
+
+        .result .btn {
+            min-width: 120px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .progress-bar {
+                width: 100%;
+                animation: none;
+                opacity: 0.5;
+            }
+            .result {
+                animation: none;
+            }
+            .btn,
+            .dropzone {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-doc" viewBox="0 0 24 24">
+            <path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+            <path d="M14 3v5h5"/>
+        </symbol>
+        <symbol id="i-doc-up" viewBox="0 0 24 24">
+            <path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
+            <path d="M14 3v5h5"/>
+            <path d="M12 17v-5m0 0-2.5 2.5M12 12l2.5 2.5"/>
+        </symbol>
+        <symbol id="i-success" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m8.5 12.5 2.5 2.5 4.5-5"/>
+        </symbol>
+        <symbol id="i-warning" viewBox="0 0 24 24">
+            <path d="M12 4 3 20h18L12 4z"/>
+            <path d="M12 10v4m0 3.2v.1"/>
+        </symbol>
+        <symbol id="i-error" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7.5v5m0 3.5v.1"/>
+        </symbol>
+    </svg>
+
+    <main class="window" id="window" aria-busy="false">
+        <h1>ファイルをアップロード</h1>
+
+        <form id="uploadForm">
+            <div class="body">
+                <button type="button" class="dropzone" id="dropzone">
+                    <svg class="icon dropzone-icon" aria-hidden="true"><use href="#i-doc-up"/></svg>
+                    <span class="title">ファイルをドロップ</span>
+                    <span class="sub" id="dropzoneHint"></span>
+                </button>
+
+                <div class="filled" id="filled" hidden>
+                    <div class="file">
+                        <svg class="icon file-icon" aria-hidden="true"><use href="#i-doc"/></svg>
+                        <div class="title file-name">
+                            <span class="file-name-head" id="fileNameHead"></span><span class="file-name-tail" id="fileNameTail"></span>
+                        </div>
+                        <div class="sub" id="fileSize"></div>
+                        <div class="slot">
+                            <button type="button" class="btn remove-btn" id="removeBtn">削除</button>
+                            <div class="progress" id="progress">
+                                <div class="progress-label">アップロード中…</div>
+                                <div class="progress-track" role="progressbar" aria-label="アップロード中">
+                                    <div class="progress-bar"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="submitBtn">アップロード</button>
+                </div>
+            </div>
+
+            <input type="file" id="fileInput" hidden>
+        </form>
+
+        <div class="result" id="result" role="alert" hidden>
+            <svg class="icon result-icon result-success" aria-hidden="true"><use href="#i-success"/></svg>
+            <svg class="icon result-icon result-warning" aria-hidden="true"><use href="#i-warning"/></svg>
+            <svg class="icon result-icon result-error" aria-hidden="true"><use href="#i-error"/></svg>
+            <h2 id="resultTitle">完了</h2>
+            <p id="resultMessage"></p>
+            <button type="button" class="btn btn-primary" id="resultBtn">OK</button>
+        </div>
+    </main>
+
+    <div class="sr-only" id="status" role="status"></div>
+
+    <script>
+        const $ = id => document.getElementById(id);
+        const MAX_FILE_MB = 50;
+        const MAX_FILE_SIZE = MAX_FILE_MB * 1024 * 1024;
+        const ERR_UPLOAD = 'アップロードに失敗しました。時間をおいて再度お試しください';
+
+        const el = {
+            window:       $('window'),
+            form:         $('uploadForm'),
+            fileInput:    $('fileInput'),
+            dropzone:     $('dropzone'),
+            dropzoneHint: $('dropzoneHint'),
+            filled:       $('filled'),
+            fileNameHead: $('fileNameHead'),
+            fileNameTail: $('fileNameTail'),
+            fileSize:     $('fileSize'),
+            removeBtn:    $('removeBtn'),
+            submitBtn:    $('submitBtn'),
+            progress:     $('progress'),
+            result:       $('result'),
+            resultTitle:  $('resultTitle'),
+            resultMessage: $('resultMessage'),
+            resultBtn:    $('resultBtn'),
+            status:       $('status')
+        };
+
+        let file = null;
+
+        el.dropzoneHint.textContent = `またはクリックして選択（最大 ${MAX_FILE_MB} MB）`;
+
+        const formatSize = bytes => {
+            if (bytes === 0) return '0 B';
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.min(3, Math.floor(Math.log(bytes) / Math.log(1024)));
+            return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${sizes[i]}`;
+        };
+
+        const render = () => {
+            el.dropzone.hidden = file !== null;
+            el.filled.hidden = file === null;
+            if (!file) return;
+            // Keep the extension visible when a long name is cut in the middle.
+            const chars = Array.from(new Intl.Segmenter().segment(file.name), part => part.segment);
+            const tailLength = chars.length > 16 ? 8 : 0;
+            el.fileNameHead.textContent = chars.slice(0, chars.length - tailLength).join('');
+            el.fileNameTail.textContent = chars.slice(chars.length - tailLength).join('');
+            el.filled.title = file.name;
+            el.fileSize.textContent = formatSize(file.size);
+        };
+
+        const selectFile = selected => {
+            // Dropped folders show up as zero-byte files and cannot be read.
+            if (selected.size === 0) {
+                showResult('warning', '選択できません', 'フォルダや空のファイルはアップロードできません');
+                return;
+            }
+            if (selected.size > MAX_FILE_SIZE) {
+                showResult('warning', 'サイズ超過', `${MAX_FILE_MB} MB以下のファイルを選択してください`);
+                return;
+            }
+            file = selected;
+            render();
+            el.status.textContent = `${selected.name}（${formatSize(selected.size)}）を選択しました`;
+            el.submitBtn.focus();
+        };
+
+        const setLoading = on => {
+            el.window.setAttribute('aria-busy', String(on));
+            el.submitBtn.disabled = on;
+            el.progress.classList.toggle('active', on);
+            el.status.textContent = on ? 'アップロード中' : '';
+        };
+
+        // The result replaces the form until the user acknowledges it, so it is never missed.
+        const showResult = (type, title, message) => {
+            el.result.dataset.type = type;
+            el.resultTitle.textContent = title;
+            el.resultMessage.textContent = message;
+            el.form.hidden = true;
+            el.result.hidden = false;
+            el.resultBtn.focus();
+        };
+
+        const closeResult = () => {
+            if (el.result.hidden) return;
+            el.result.hidden = true;
+            el.form.hidden = false;
+            (file ? el.submitBtn : el.dropzone).focus();
+        };
+
+        const upload = target => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const result = e.target.result;
+                try {
+                    const sep = result.slice(0, 128).indexOf(',');
+                    google.script.run
+                        .withSuccessHandler(resolve)
+                        .withFailureHandler(reject)
+                        .uploadFile(result.slice(sep + 1), target.name, target.type);
+                } catch (err) {
+                    reject(err);
+                }
+            };
+            reader.onerror = () => reject(new Error('読み込み失敗'));
+            reader.readAsDataURL(target);
+        });
+
+        const handleSubmit = async e => {
+            e.preventDefault();
+            if (!file) return;
+
+            setLoading(true);
+            try {
+                const res = await upload(file);
+                if (res.result === 'done') {
+                    file = null;
+                    render();
+                    showResult('success', '完了', 'アップロードが完了しました');
+                } else {
+                    showResult('error', 'エラー', ERR_UPLOAD);
+                }
+            } catch {
+                showResult('error', 'エラー', ERR_UPLOAD);
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        // Without these, dropping a file outside the window would navigate the iframe to it.
+        document.addEventListener('dragover', e => e.preventDefault());
+        document.addEventListener('drop', e => e.preventDefault());
+
+        const canDrop = e => !file && !el.form.hidden && e.dataTransfer?.types.includes('Files');
+        let dragDepth = 0;
+
+        el.window.addEventListener('dragenter', e => {
+            if (!canDrop(e)) return;
+            dragDepth++;
+            el.dropzone.classList.add('drag');
+        });
+        el.window.addEventListener('dragleave', () => {
+            dragDepth = Math.max(0, dragDepth - 1);
+            if (dragDepth === 0) el.dropzone.classList.remove('drag');
+        });
+        el.window.addEventListener('drop', e => {
+            dragDepth = 0;
+            el.dropzone.classList.remove('drag');
+            if (canDrop(e) && e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]);
+        });
+
+        el.dropzone.addEventListener('click', () => el.fileInput.click());
+        el.fileInput.addEventListener('change', e => {
+            const selected = e.target.files[0];
+            e.target.value = '';
+            if (selected) selectFile(selected);
+        });
+        el.removeBtn.addEventListener('click', () => {
+            file = null;
+            render();
+            el.status.textContent = '選択を解除しました';
+            el.dropzone.focus();
+        });
+        el.form.addEventListener('submit', handleSubmit);
+        el.resultBtn.addEventListener('click', closeResult);
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeResult();
+        });
+    </script>
+</body>
+</html>
