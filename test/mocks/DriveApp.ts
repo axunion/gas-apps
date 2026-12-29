@@ -18,6 +18,7 @@ export const createMockFile = (file: MockFile): GoogleAppsScript.Drive.File => {
 	const mockFile = {
 		getId: () => file.id,
 		getName: () => file.name,
+		getUrl: () => `https://drive.google.com/file/d/${file.id}/view`,
 		getMimeType: () => file.mimeType || "application/octet-stream",
 		getLastUpdated: () =>
 			(file.lastUpdated || new Date()) as GoogleAppsScript.Base.Date,

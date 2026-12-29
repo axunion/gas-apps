@@ -532,6 +532,10 @@
         const MAX_FILE_MB = 50;
         const MAX_FILE_SIZE = MAX_FILE_MB * 1024 * 1024;
         const ERR_UPLOAD = 'アップロードに失敗しました。時間をおいて再度お試しください';
+        const ERR_MESSAGES = {
+            'Invalid link.': 'このリンクは使えなくなりました。リンクを送った人に連絡してください',
+            'Limit reached.': '本日の受付上限に達しました。明日以降に再度お試しください'
+        };
 
         const el = {
             window:       $('window'),
@@ -617,7 +621,11 @@
             (file ? el.submitBtn : el.dropzone).focus();
         };
 
-        const upload = target => new Promise((resolve, reject) => {
+        const getKey = () => new Promise(resolve => {
+            google.script.url.getLocation(location => resolve(location.parameter.k));
+        });
+
+        const upload = (key, target) => new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = e => {
                 const result = e.target.result;
@@ -626,7 +634,7 @@
                     google.script.run
                         .withSuccessHandler(resolve)
                         .withFailureHandler(reject)
-                        .uploadFile(result.slice(sep + 1), target.name, target.type);
+                        .uploadFile(key, result.slice(sep + 1), target.name, target.type);
                 } catch (err) {
                     reject(err);
                 }
@@ -641,13 +649,13 @@
 
             setLoading(true);
             try {
-                const res = await upload(file);
+                const res = await upload(await getKey(), file);
                 if (res.result === 'done') {
                     file = null;
                     render();
                     showResult('success', '完了', 'アップロードが完了しました');
                 } else {
-                    showResult('error', 'エラー', ERR_UPLOAD);
+                    showResult('error', 'エラー', ERR_MESSAGES[res.error] ?? ERR_UPLOAD);
                 }
             } catch {
                 showResult('error', 'エラー', ERR_UPLOAD);

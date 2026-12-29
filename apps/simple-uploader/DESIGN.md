@@ -67,7 +67,7 @@ A single glass panel containing a title ("ファイルをアップロード") an
 - The body has one fixed height (232px). In Empty the dropzone fills all of it; in Filled the file card and the Upload button split it. The two states are plain show/hide swaps of separate elements, so the total height is identical and nothing is animated.
 - Empty: a real `<button type="button">` (not a div with `role="button"`) so keyboard and assistive technology behavior is native, and it does not submit the form. It has a dashed separator-colored outline, a document icon, and one line of text. Hover shows a subtle fill; drag-over switches to an accent outline and tinted fill.
 - Filled: a non-interactive file card (tinted fill, no dashed outline) with an accent file icon, the file name as the title (middle-ellipsis, centered), the size as the secondary line, and a Remove button (a button must not be nested inside another button). Dropping on a filled zone is ignored.
-- Only one file at a time; the size limit is 50 MB, enforced client-side before reading.
+- Only one file at a time; the size limit is 50 MB, checked client-side before reading and again on the server.
 
 ### Buttons
 
@@ -110,7 +110,7 @@ A single glass panel containing a title ("ファイルをアップロード") an
 
 ## Technical constraints
 
-- Single self-contained `src/index.html` (HtmlService serves one file); inline CSS and JS, no external requests or libraries.
+- Self-contained HTML files (HtmlService serves one file per page): `src/index.html`, and `src/invalidLink.html`, a static message shown instead when the link key is unknown or expired; inline CSS and JS, no external requests or libraries.
 - Runs inside the GAS iframe: avoid relying on parent-page features, set the viewport meta, and keep the layout correct at any iframe size.
 - System fonts and SVG only, so there is no network dependency and no layout shift on load.
 - Any new CSS feature must degrade gracefully in current Safari, Chrome, and Firefox; Safari on macOS is the reference browser.
