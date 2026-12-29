@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>File Uploader</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #eceef5;
+            --surface: #f6f6f9;
+            --label: #1d1d1f;
+            --label-2: rgba(60, 60, 67, 0.76);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #17181d;
+                --surface: #2a2a30;
+                --label: #f5f5f7;
+                --label-2: rgba(235, 235, 245, 0.72);
+            }
+        }
+
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            min-height: 100dvh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            font: 13px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Hiragino Sans", system-ui, sans-serif;
+            color: var(--label);
+            background: var(--bg);
+        }
+
+        main {
+            box-sizing: border-box;
+            width: 100%;
+            max-width: 420px;
+            padding: 24px;
+            border-radius: 20px;
+            background: var(--surface);
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        p {
+            margin: 0;
+            color: var(--label-2);
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>このリンクは使えません</h1>
+        <p>有効期限が切れているか、リンクが途中で切れています。<br>リンクを送った人に連絡してください。</p>
+    </main>
+</body>
+</html>

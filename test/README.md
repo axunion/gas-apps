@@ -17,9 +17,12 @@ All mocks live in `test/mocks/` and share the same pattern:
 | `DriveApp.ts` | `setupDriveApp(config)` | `mockDriveApp` | `createMockFile`, `createMockFolder` |
 | `SpreadsheetApp.ts` | `setupSpreadsheetApp(config)` | `mockSpreadsheetApp` | `createMockSheet`, `createMockRange`, `createMockSpreadsheet` |
 | `UrlFetchApp.ts` | `setupUrlFetchApp()` | `mockUrlFetchApp` | `createMockResponse`, `mockFetchSuccess`, `mockFetchHttpError`, `mockFetchNetworkError`, `mockFetchInvalidJson` |
-| `Utilities.ts` | `setupUtilities()` | — | `base64Decode`, `newBlob` only |
-| `PropertiesService.ts` | `setupPropertiesService(scriptProperties)` | — | `getScriptProperties().getProperties()` only |
+| `Utilities.ts` | `setupUtilities()` | — | `base64Decode`, `newBlob`, `formatDate` (`yyyy-MM-dd`) only |
+| `PropertiesService.ts` | `setupPropertiesService(scriptProperties)` | — | `getScriptProperties()` with `getProperties`, `setProperty` only; writes go to the given object |
 | `ContentService.ts` | `setupContentService()` | — | `createTextOutput` only |
+| `HtmlService.ts` | `setupHtmlService()` | `mockHtmlService`, `mockAddMetaTag` | `createHtmlOutputFromFile` only |
+| `LockService.ts` | `setupLockService()` | `mockLock` | `getScriptLock` only |
+| `MailApp.ts` | `setupMailApp()` | `mockMailApp` | `sendEmail` only |
 
 All exports are re-exported from `test/mocks/index.ts`.
 
@@ -124,7 +127,7 @@ expect(mockUrlFetchApp.fetch).toHaveBeenCalledWith(
 
 ### Utilities
 
-`setupUtilities()` injects a minimal `Utilities` mock (`base64Decode` backed by Node's `Buffer`, returning signed bytes as in real GAS, and `newBlob`). Call it once in `beforeAll` for tests that decode base64 or create blobs (e.g. `detectImageMimeType`).
+`setupUtilities()` injects a minimal `Utilities` mock (`base64Decode` backed by Node's `Buffer`, returning signed bytes as in real GAS, `newBlob`, and `formatDate`). Call it once in `beforeAll` for tests that decode base64 or create blobs (e.g. `detectImageMimeType`).
 
 ## Writing a New Test
 

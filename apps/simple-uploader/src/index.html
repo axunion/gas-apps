@@ -532,6 +532,10 @@
         const MAX_FILE_MB = 50;
         const MAX_FILE_SIZE = MAX_FILE_MB * 1024 * 1024;
         const ERR_UPLOAD = 'アップロードに失敗しました。時間をおいて再度お試しください';
+        const ERR_MESSAGES = {
+            'Invalid link.': 'このリンクは使えなくなりました。リンクを送った人に連絡してください',
+            'Limit reached.': '本日の受付上限に達しました。明日以降に再度お試しください'
+        };
 
         const el = {
             window:       $('window'),
@@ -577,9 +581,8 @@
             el.fileSize.textContent = formatSize(file.size);
         };
 
-        const selectFile = selected => {
-            // Dropped folders show up as zero-byte files and cannot be read.
-            if (selected.size === 0) {
+        const selectFile = (selected, isFolder = false) => {
+            if (isFolder || selected.size === 0) {
                 showResult('warning', '選択できません', 'フォルダや空のファイルはアップロードできません');
                 return;
             }
@@ -617,7 +620,11 @@
             (file ? el.submitBtn : el.dropzone).focus();
         };
 
-        const upload = target => new Promise((resolve, reject) => {
+        const getKey = () => new Promise(resolve => {
+            google.script.url.getLocation(location => resolve(location.parameter.k));
+        });
+
+        const upload = (key, target) => new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.onload = e => {
                 const result = e.target.result;
@@ -626,7 +633,7 @@
                     google.script.run
                         .withSuccessHandler(resolve)
                         .withFailureHandler(reject)
-                        .uploadFile(result.slice(sep + 1), target.name, target.type);
+                        .uploadFile(key, result.slice(sep + 1), target.name, target.type);
                 } catch (err) {
                     reject(err);
                 }
@@ -641,13 +648,13 @@
 
             setLoading(true);
             try {
-                const res = await upload(file);
+                const res = await upload(await getKey(), file);
                 if (res.result === 'done') {
                     file = null;
                     render();
                     showResult('success', '完了', 'アップロードが完了しました');
                 } else {
-                    showResult('error', 'エラー', ERR_UPLOAD);
+                    showResult('error', 'エラー', ERR_MESSAGES[res.error] ?? ERR_UPLOAD);
                 }
             } catch {
                 showResult('error', 'エラー', ERR_UPLOAD);
@@ -675,7 +682,11 @@
         el.window.addEventListener('drop', e => {
             dragDepth = 0;
             el.dropzone.classList.remove('drag');
-            if (canDrop(e) && e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]);
+            const dropped = e.dataTransfer.files[0];
+            if (!canDrop(e) || !dropped) return;
+            // The size cannot tell folders apart: on macOS it is not always zero.
+            const item = Array.from(e.dataTransfer.items).find(({ kind }) => kind === 'file');
+            selectFile(dropped, item?.webkitGetAsEntry()?.isDirectory);
         });
 
         el.dropzone.addEventListener('click', () => el.fileInput.click());

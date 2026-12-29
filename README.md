@@ -20,7 +20,7 @@ docs/                 # Setup guides for external services
 |-----|-------------|
 | [`fetch-from-sheet`](apps/fetch-from-sheet/README.md) | Return filtered rows of a sheet as JSON |
 | [`post-to-sheet`](apps/post-to-sheet/README.md) | Append form submissions to a sheet, with reCAPTCHA verification |
-| [`simple-uploader`](apps/simple-uploader/README.md) | Upload files to a Drive folder from a web page |
+| [`simple-uploader`](apps/simple-uploader/README.md) | Receive files into a Drive folder through links that expire |
 
 ## Commands
 
