@@ -92,6 +92,12 @@ describe("uploadFile", () => {
 			["the type is not a string", DATA, "a.txt", { type: "text/plain" }],
 			["the type is missing", DATA, "a.txt", undefined],
 			["the file name has a line break", DATA, "a\n保存先: x", "text/plain"],
+			[
+				"the file name hides its extension",
+				DATA,
+				"a\u202Efdp.exe",
+				"text/plain",
+			],
 			["the file name is too long", DATA, "a".repeat(256), "text/plain"],
 			["the type is too long", DATA, "a.txt", "a".repeat(256)],
 		])("saves nothing if %s", (_, data, name, mimeType) => {

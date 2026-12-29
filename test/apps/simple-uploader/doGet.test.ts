@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { doGet } from "../../../apps/simple-uploader/src/doGet";
 import {
+	mockAddMetaTag,
 	mockHtmlService,
 	setupHtmlService,
 	setupPropertiesService,
@@ -56,6 +57,15 @@ describe("doGet", () => {
 	])("rejects the link if the key %s", (_, parameter) => {
 		vi.setSystemTime("2027-01-01T12:00:00+09:00");
 		expect(servedPage(parameter as Record<string, string>)).toBe("invalidLink");
+	});
+
+	it.each([KEY, "unknown"])("fits the page to phone screens (key: %s)", (k) => {
+		vi.setSystemTime("2027-01-01T12:00:00+09:00");
+		servedPage({ k });
+		expect(mockAddMetaTag).toHaveBeenCalledWith(
+			"viewport",
+			"width=device-width, initial-scale=1",
+		);
 	});
 
 	it("warns the owner about malformed links without logging their keys", () => {

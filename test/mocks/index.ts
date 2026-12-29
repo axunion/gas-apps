@@ -9,7 +9,11 @@ export {
 	mockDriveApp,
 	setupDriveApp,
 } from "./DriveApp";
-export { mockHtmlService, setupHtmlService } from "./HtmlService";
+export {
+	mockAddMetaTag,
+	mockHtmlService,
+	setupHtmlService,
+} from "./HtmlService";
 export { mockLock, setupLockService } from "./LockService";
 export { mockMailApp, setupMailApp } from "./MailApp";
 export { setupPropertiesService } from "./PropertiesService";

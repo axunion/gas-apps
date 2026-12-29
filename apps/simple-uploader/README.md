@@ -55,7 +55,7 @@ project; in that case, check the script properties and the folder first:
 
 | Situation | Logged message |
 |-----------|---------------|
-| Empty data or file name, a name with line breaks, a name or type over 255 characters, or a value that is not a string | `Invalid parameter.` |
+| Empty data or file name, a name with line breaks or text direction controls, a name or type over 255 characters, or a value that is not a string | `Invalid parameter.` |
 | Missing script property | `Invalid script properties.` |
 | Folder missing or not accessible | The error from `DriveApp` |
 | File over 50 MB | `The file is too large.` |

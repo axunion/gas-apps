@@ -3,8 +3,9 @@ import { reserveQuota_ } from "./reserveQuota";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const MAX_TEXT_LENGTH = 255;
-// Line breaks in a file name could forge lines in the notification
-const LINE_BREAK_OR_CONTROL = /[\p{Cc}\u2028\u2029]/u;
+// Line breaks in a file name could forge lines in the notification, and text
+// direction controls could disguise its extension
+const UNSAFE_NAME_CHARACTER = /[\p{Cc}\u2028-\u202E\u2066-\u2069]/u;
 
 type UploadSuccessResponse = {
 	result: "done";
@@ -39,7 +40,7 @@ function uploadFile(
 			!base64Data ||
 			!fileName.trim() ||
 			fileName.length > MAX_TEXT_LENGTH ||
-			LINE_BREAK_OR_CONTROL.test(fileName) ||
+			UNSAFE_NAME_CHARACTER.test(fileName) ||
 			mimeType.length > MAX_TEXT_LENGTH
 		) {
 			throw new Error("Invalid parameter.");

@@ -20,7 +20,7 @@ All mocks live in `test/mocks/` and share the same pattern:
 | `Utilities.ts` | `setupUtilities()` | — | `base64Decode`, `newBlob`, `formatDate` (`yyyy-MM-dd`) only |
 | `PropertiesService.ts` | `setupPropertiesService(scriptProperties)` | — | `getScriptProperties()` with `getProperties`, `setProperty` only; writes go to the given object |
 | `ContentService.ts` | `setupContentService()` | — | `createTextOutput` only |
-| `HtmlService.ts` | `setupHtmlService()` | `mockHtmlService` | `createHtmlOutputFromFile` only |
+| `HtmlService.ts` | `setupHtmlService()` | `mockHtmlService`, `mockAddMetaTag` | `createHtmlOutputFromFile` only |
 | `LockService.ts` | `setupLockService()` | `mockLock` | `getScriptLock` only |
 | `MailApp.ts` | `setupMailApp()` | `mockMailApp` | `sendEmail` only |
 

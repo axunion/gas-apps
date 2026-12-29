@@ -581,9 +581,8 @@
             el.fileSize.textContent = formatSize(file.size);
         };
 
-        const selectFile = selected => {
-            // Dropped folders show up as zero-byte files and cannot be read.
-            if (selected.size === 0) {
+        const selectFile = (selected, isFolder = false) => {
+            if (isFolder || selected.size === 0) {
                 showResult('warning', '選択できません', 'フォルダや空のファイルはアップロードできません');
                 return;
             }
@@ -683,7 +682,11 @@
         el.window.addEventListener('drop', e => {
             dragDepth = 0;
             el.dropzone.classList.remove('drag');
-            if (canDrop(e) && e.dataTransfer.files[0]) selectFile(e.dataTransfer.files[0]);
+            const dropped = e.dataTransfer.files[0];
+            if (!canDrop(e) || !dropped) return;
+            // The size cannot tell folders apart: on macOS it is not always zero.
+            const item = Array.from(e.dataTransfer.items).find(({ kind }) => kind === 'file');
+            selectFile(dropped, item?.webkitGetAsEntry()?.isDirectory);
         });
 
         el.dropzone.addEventListener('click', () => el.fileInput.click());
